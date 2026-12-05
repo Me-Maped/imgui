@@ -15,10 +15,8 @@ issue 编号（#）对应 https://github.com/ocornut/imgui/issues/XXXX 中列出
  - window: 保留/恢复相对焦点顺序（持久或非持久），例如多个反复出现的窗口之间（#2304）-> 另见 docking 中对同一 issue 编号的引用。
  - window: 每帧调用 SetNextWindowSize() 且参数 <= 0 时不会做任何事，允许这样做可能更有用（尤其是只用于单个轴时）。（#690）
  - window: 为非常临时的窗口（不保存、临时覆盖在成百上千个对象之上的覆盖层）提供一种从全局窗口列表中“清理”掉的方式。也许可以做一次轻量级的显式清理遍历。
- - window: 当用户依赖任何动态布局（窗口宽度乘数、列）时，自动适配的反馈循环在最终用户看来很奇怪。需要澄清。
  - window: 以 *p_open == false 调用 Begin 时，或许可以返回 false。
  - window: 提供按名称获取 size/pos 的辅助函数（见 #249 中的讨论）
- - window: 当窗口非常小时，调整大小按钮应优先于关闭按钮。
  - window: 双击标题栏最小化的交互不够一致，也许改为单击最左侧的折叠图标？
  - window: 对外暴露内容尺寸。（#1045）
  - window: 在 Begin() 内部使用 SetWindowPos() 并用鼠标移动窗口时，会出现非常难看的故障。我们应该直接推迟 SetWindowPos() 调用。
@@ -37,23 +35,16 @@ issue 编号（#）对应 https://github.com/ocornut/imgui/issues/XXXX 中列出
  - scrolling: 当到达滚动边界时，是否将鼠标滚轮滚动转发给父窗口？（对 listbox、tables 有用？）
  - scrolling/style: 在可滚动区域上显示阴影，以表示还有更多内容（例如参见 DaVinci Resolve 的 UI）
 
- - drawdata: 让完整 ImDrawData 的深拷贝（或交换？）变得容易，这样用户在使用多线程渲染时可以轻松保存该数据。（#1860 见 ImDrawDataSnapshot）
  ! drawlist: 添加 CalcTextSize() 函数，以便从用户角度写出更一致的代码（目前需要使用 ImGui 或 ImFont 的替代方案！）
  - drawlist: 为每个命令维护包围盒，就能在不依赖裁剪的情况下合并绘制命令（典型的非滚动窗口或不溢出的列会与前一条命令合并）。（WIP 分支）
- - drawlist: 使按图元切换 AA 更容易，这样我们就能更自然地使用例如非 AA 填充 + AA 边框
- - drawlist: 非 AA 描边在点与点之间存在缝隙（#593、#288），在 RenderCheckmark() 和 ColorPicker4() 上尤其明显。
- - drawlist: callback: 在 ImDrawCallback 中增加一个额外的 void* 来暴露渲染状态，而不是从 Renderer_RenderState 中获取（会破坏 API）。
- - drawlist: AddRect 与 AddLine 的位置含义令人困惑（#2441）
- - drawlist/opt: 将圆角存储在纹理中，使每个圆角只用一个四边形（填充和线框），以降低圆角处理的开销。（#1962）
- - drawlist/opt: 轴对齐且像素对齐的 AddRect()（无 AA）可以使用 8 个三角形而不是 16 个，并且无需计算法线。
- - drawlist/opt: 通过在图集中存储渐变+纯色，粗 AA 线或许可以用与 1.0 AA 线相同数量的三角形来实现。
+ - drawlist: callback: 在 ImDrawCallback 中增加一个额外的 void* 来暴露渲染状态，而不是从 Renderer_RenderState 中获取（会破坏 API）。（#6969）
 
  - items: 把 IsItemHovered() 的信息存储在栈中？这样 'if TreeNode() { Text; TreePop; } if IsHovered' 就能返回该 TreeNode 的悬停状态？
 
  - widgets: 显示模式：控件-标签、标签-控件（按列对齐或使用固定尺寸）、标签-换行-Tab-控件等。（#395）
  - widgets: 清理控件内部实现，朝着暴露所有内容并稳定 imgui_internals.h 的方向努力。
  - widgets: 添加始终允许重叠的模式。也许这应该成为默认值？一个问题是鼠标滚轮滚动后的高亮会被推迟，使滚动看起来更闪烁。
- - widgets: 样式中的对齐选项（例如 Selectable 居中、Button 内右对齐等）#1260
+ - widgets: 样式中的对齐选项（例如 Selectable 居中、Button 内右对齐等）（#1260）
  - widgets: 通过标识符激活（触发按钮、聚焦给定 id）
  - widgets: 用自定义字形/形状替换内置形状。（另见 #6090 #2431 #2235 #6517）
  - widgets: coloredit: 当取色器开启时，是否继续报告为 active？
@@ -62,12 +53,10 @@ issue 编号（#）对应 https://github.com/ocornut/imgui/issues/XXXX 中列出
  - selectable: 通用的 BeginSelectable()/EndSelectable() 机制。（与 range-select 分支一起完善）
  - selectable: 一种可视化部分/混合选择状态的方式（例如父树节点下子节点选择状态不一致）
 
- - input text: 用于禁用用户缓冲区实时更新的标志（同样适用于 float/int 文本输入）（#701）
  - input text: 失去焦点时保留滚动状态？
  - input text: 重构事件处理，允许 CharFilter 修改缓冲区，允许多个事件？（#541）
  - input text: 悬停提示可以显示未截断的文本
  - input text: 支持 INSERT 键切换覆盖模式。目前被禁用，因为 stb_textedit 在多行情况下的行为不令人满意。（#2863）
- - input text: 在按 Enter 确认后跳到下一个 Tab 停靠位的选项。
  - input text: 添加 ImGuiInputTextFlags_EnterToApply？（源自 #218）
  - input text: 在拥有缓冲区期间提供更简单的方式来更新它（从源 char* 更新）。为多行文本保留某种光标位置。
  - input text: 添加丢弃标志（例如 ImGuiInputTextFlags_DiscardActiveBuffer），或使在编辑期间为替换文本而清除活动焦点变得更容易（#725）
@@ -81,7 +70,6 @@ issue 编号（#）对应 https://github.com/ocornut/imgui/issues/XXXX 中列出
  - input text: 在 ImGuiInputTextFlags_AllowTabInput 下按 Shift+TAB 可以吞掉前面的空白，最多到 tab_count。
  - input text multi-line: 支持在没有选区时复制/剪切（复制/剪切当前行？）
  - input text multi-line: 行号？状态栏？（跟进 #200）
- - input text multi-line: 当用户在编辑处于活动状态时修改输入缓冲区（即使这是非法行为），也能表现得更稳健。也就是说，缓冲区的变化会造成滚动条故障（#725）
  - input text multi-line: 更好的水平滚动支持（#383、#1224）
  - input number: 为 Input*() 函数提供可选的 min/max 范围
  - input number: 按住 [-]/[+] 按钮时可以让步进速度非线性地加快（或由用户控制）
@@ -120,10 +108,7 @@ issue 编号（#）对应 https://github.com/ocornut/imgui/issues/XXXX 中列出
  - tabs: “目前存在一个问题：TabItem() 会在 0.50 秒后尝试提交自己的 tooltip，这会导致你的 tooltip 闪烁一次。”-> tooltip 优先级工作（WIP 分支）
  - tabs: 如果用户不遵守 BeginTabBar 的返回值，就让 EndTabBar 失败，以保持一致并防患于未然。
  - tabs: 在 BeginTabBar() API 中持久化顺序/焦点（#261、#351）
- - tabs: 提供显式 API（即使是内部的），以干净地操作选项卡顺序。
 
- - image/image button: 在带 padding/边框的按钮上存在错位？
- - image/image button: 参数令人困惑，image() 有 tint_col,border_col，而 imagebutton() 有 bg_col/tint_col。即使它们是不同的参数，顺序也可以更一致一些。我们能修复这个问题吗？
  - slider: 允许使用 InputFloat()/InputInt() 所使用的 [-]/[+] 按钮
  - slider: 添加基于拖拽的控件，用鼠标编辑数值（双轴），以节省屏幕空间。
  - slider: 根据数值对背景着色（例如 v_min -> v_max，或在符号两侧使用 0.0f）
@@ -135,7 +120,6 @@ issue 编号（#）对应 https://github.com/ocornut/imgui/issues/XXXX 中列出
  - drag float: 上/下轴
  - drag float: 在边界处增加余量（例如超过钳制限制的几个不可见步进）
 
- - combo: 一种自定义 combo 预览的方式/辅助函数（#1658）-> 实验性的 BeginComboPreview()
  - combo/listbox: 键盘控制。需要类似 InputText 的非活动焦点 + 按键处理。正在考虑为自定义 listbox 添加键盘支持（pr #203）
  - listbox: 取消选择选项（#1208）
  - listbox: 用户可能希望初始滚动以聚焦到已选中的值？
@@ -158,7 +142,7 @@ issue 编号（#）对应 https://github.com/ocornut/imgui/issues/XXXX 中列出
  - tooltip: tooltip 优先级，用于覆盖内置 tooltip（例如快捷键提示）
 
  - status-bar: 添加类似 menu-bar 那样的逐窗口状态栏辅助函数。推广窗口内 layer0 矩形的概念（也可以让 _MenuBar 窗口标志变得多余）。
- - shortcuts: 在 ImGuiKeyChord 中存储多个按键组合
+ - shortcuts: 在 ImGuiKeyChord 中存储多个按键组合。（#456）
  - shortcuts: Hovered 路由（低于 Focused，高于 Global）
  - shortcuts: 局部风格的快捷键 API，例如解析 "&Save"
  - shortcuts,menus: 全局风格的快捷键 API，例如 "Save (CTRL+S)" -> 用于递归进入已关闭菜单的显式标志
@@ -242,19 +226,16 @@ issue 编号（#）对应 https://github.com/ocornut/imgui/issues/XXXX 中列出
  - font/draw: 下划线、波浪线的渲染辅助函数。
  - font: 优化：对于等宽字体（如默认字体），只要尾部值 == FallbackXAdvance，我们就可以裁剪 IndexXAdvance（需要确保 TAB 仍然正确），这样可以节省缓存行。
  - font: 添加字距调整支持，可能是可选的。A) 也许默认使用 (32..128)^2 矩阵，约 9K 项 = 36KB，然后对非 ASCII 字符使用哈希？B) 或者使用逐字符列表的稀疏查找？
- - font: 添加更简单的 CalcTextSizeA() api？目前这个还行，但如果用户需要直接调用它（而不经过 ImGui::CalcTextSize）就不太受欢迎
  - font: (api breaking) 从符号名称中移除 "TTF"。也是因为它现在支持 OTF。
  - font/opt: 考虑将独立的 AdvanceX 表存储为 16 位定点整数？
- - font/opt: Glyph 目前为 40 字节（2+9*4）。考虑将 UV 存储为 16 位整数？（->32 字节）。将 X0/Y0/X1/Y1 存储为 16 位定点整数？或者将 X0/Y0 存储为 float，X1/Y1 存储为 fixed8_8？
+ - font/opt: Glyph 目前为 44 字节。考虑将 UV 存储为 16 位整数？X0/Y0/X1/Y1 存储为 16 位定点整数？或者将 X0/Y0 存储为 float，X1/Y1 存储为 fixed8_8？
 
  - nav: 某些功能（如 PageUp/Down/Home/End）或许应该在没有 ImGuiConfigFlags_NavEnableKeyboard 的情况下也能工作？（界限在哪里？CTRL+Tab 又如何？）
  - nav: 当可导航项在滚动边缘未完全可见时，Home/End 的行为应如何？是否应回退以保持该项可见？
  - nav: 当项比视图还大时，NavScrollToBringItemIntoView() 应聚焦右上角？复现：在 "About Window" 中使用 Nav
  - nav: 暴露环绕标志/逻辑，以支持例如基于网格的布局（在最右侧元素上按 NavRight 会跳到下一行等）。见内部的 NavMoveRequestTryWrapping()。
- - nav: 使方向键能够更新选择状态的模式（见 range_select 分支中的 JustMovedTo）
  - nav: 当当前 NavId 消失时恢复/查找最近的 NavId（例如按下的按钮消失了，或者当前按钮改名时自动恢复）
  - nav: SetItemDefaultFocus() 的优先级级别，这样像 Selectable 这样的控件在 popup 内时，可以以低优先级声明默认聚焦到第一个选中的项
- - nav: 按住空格重复触发按钮时，按住期间不会显示按钮处于激活状态。
  - nav: NavFlattened: 初始化请求在扁平化的兄弟节点上不能正常工作。
  - nav: NavFlattened: pageup/pagedown/home/end 在扁平化的兄弟节点上不能正常工作。
  - nav: NavFlattened: 在扁平化子节点上按 ESC 应该选中某个东西。
@@ -281,20 +262,13 @@ issue 编号（#）对应 https://github.com/ocornut/imgui/issues/XXXX 中列出
  - misc: idle: 如果光标闪烁是_唯一_可见的动画，imgui 核心可以重写顶点 alpha，以避免在 ImGui:: 调用上进行 CPU 遍历。
  - misc: idle: 如果光标闪烁是_唯一_可见的动画，甚至可以暴露一个脏矩形，某些应用可选择利用它在更小的视口中渲染，从而省去大量像素着色开销。
  - misc: 无法用 ImGui:: api 运行最根部的 GetID()，因为栈中总是有一个 Debug 窗口。（在 #2960 中提到）
- - misc: 让 ImGuiCond 的值变为线性的（非 2 的幂）。ImGuiWindow 的内部存储可以使用整数组合成标志（为什么？）
  - misc: PushItemFlag(): 添加一个标志，用于在与鼠标一起使用时禁用键盘捕获？（#1682）
  - misc: 支持 string view/range 而非 char*，例如会便于在 Rust 中使用（#683、#3038，WIP string_view 分支）
 
- - demo: 更详细地演示 PushStyleVar() 的用法。
- - demo: 添加垂直分隔符演示
- - demo: 添加虚拟滚动示例？
- - demo: 演示 Plot offset
- - demo: 窗口大小约束：从边缘调整大小时，正方形演示会出问题（#1975），需要重做回调系统来解决这个问题
 
  - examples: 窗口最小化、最大化（#583）
  - examples: 提供一个零帧率/空闲示例。
  - examples: dx11/dx12: 尝试使用新的交换链 blit 模型（#2970、#9031）
- - backends: 在无法创建纹理时给出更好的报告？
  - backends: glfw: 最小化时能否进入空闲状态？if (glfwGetWindowAttrib(window, GLFW_ICONIFIED)) { glfwWaitEvents(); continue; } // 问题：恢复时 DeltaTime 会非常高，或许可以提供一种方式让实现层知晓（#440）
  - backends: opengl: 将 imgui_impl_opengl2 重命名为 impl_opengl_legacy，将 imgui_impl_opengl3 重命名为 imgui_impl_opengl？（#1900）
  - backends: opengl: 能否使用单个顶点缓冲和 glBufferSubData 进行上传？
@@ -309,4 +283,4 @@ issue 编号（#）对应 https://github.com/ocornut/imgui/issues/XXXX 中列出
  - optimization: 添加一个标志来禁用大部分渲染，适用于用户期望跳过它的场景（#335）
  - optimization: 被完全覆盖的窗口（被另一个具有非半透明背景 + WindowRounding 大小的 padding 的窗口覆盖）可能希望裁剪渲染。
  - optimization: 使用 crc32 之外的哈希函数，例如 FNV1a
- - optimization: 将各种栈式 vector 中的一些改为固定大小的数组
+ - optimization: 将各种栈式 vector 中的一些改为固定大小的数组或 ImSmallVector<>
