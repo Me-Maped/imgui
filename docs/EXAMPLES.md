@@ -195,7 +195,7 @@ SDL3 (Win32, Mac, Linux 等) + OpenGL3+/ES2/ES3 示例。<BR>
 
 [example_sdl3_sdlgpu3/](https://github.com/ocornut/imgui/blob/master/examples/example_sdl3_sdlgpu3/) <BR>
 SDL3 (Win32, Mac, Linux 等) + 用于 SDL3 的 SDL_GPU 示例。<BR>
-= main.cpp + imgui_impl_sdl3.cpp + imgui_impl_sdlrenderer3.cpp <BR>
+= main.cpp + imgui_impl_sdl3.cpp + imgui_impl_sdlgpu3.cpp <BR>
 
 [example_sdl3_sdlrenderer3/](https://github.com/ocornut/imgui/blob/master/examples/example_sdl3_sdlrenderer3/) <BR>
 SDL3 (Win32, Mac, Linux 等) + 用于 SDL3 的 SDL_Renderer 示例。<BR>
@@ -252,7 +252,7 @@ DirectX12 示例，仅限 Windows。<BR>
 你大概可以直接将 imgui_impl_xxx.cpp/.h 文件导入到你自己的代码库中，或者用命令行编译器
 直接编译它们。
 
-如果你有兴趣使用 Cmake 构建和链接示例，请参见：
+如果你有兴趣使用 CMake 构建和链接示例，请参见：
   https://github.com/ocornut/imgui/pull/1713 和 https://github.com/ocornut/imgui/pull/3027
 
 **关于鼠标光标延迟**

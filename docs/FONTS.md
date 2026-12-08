@@ -13,7 +13,7 @@ Dear ImGui 的代码内嵌了一份由 Disco Hello 与 Tristan Grimmer 制作的
 
 调用 io.Fonts->AddFontDefaultVector() 会加载 ProggyForever。
 调用 io.Fonts->AddFontDefaultBitmap() 会加载 ProggyClean。
-调用 io.Fonts->AddFontDefault() 会根据预期的默认字体大小选择其中之一（当 `style.FontSizeBase * style.FontScaleMain * style.FontSizeDpi >= 15` 时，我们使用 ProggyForever）。
+调用 io.Fonts->AddFontDefault() 会根据预期的默认字体大小选择其中之一（当 `style.FontSizeBase * style.FontScaleMain * style.FontScaleDpi >= 15` 时，我们使用 ProggyForever）。
 
 你也可以加载外部的 .TTF/.OTF 文件，参见本页的说明。
 在 [misc/fonts/](https://github.com/ocornut/imgui/tree/master/misc/fonts) 文件夹中，你可以找到一些推荐的字体，谨供取用。
@@ -75,7 +75,7 @@ Dear ImGui 的代码内嵌了一份由 Disco Hello 与 Tristan Grimmer 制作的
   注意，在大多数情况下 OversampleH = 2 在视觉上与 3 非常接近，但使用 OversampleH = 1 时质量下降会很明显。关于过采样，请阅读[此处](https://github.com/nothings/stb/blob/master/tests/oversample)。
 - 根据源语言的本地化数据计算字形范围，从而缩减范围。
   你可以为此使用 `ImFontGlyphRangesBuilder`，并在需要新字符时于帧之间重建图集。这将带来最大的收益！
-- 设置 `io.Fonts.Flags |= ImFontAtlasFlags_NoPowerOfTwoHeight;` 以禁用将纹理高度向上取整到下一个 2 的幂。
+- 设置 `io.Fonts->Flags |= ImFontAtlasFlags_NoPowerOfTwoHeight;` 以禁用将纹理高度向上取整到下一个 2 的幂。
 
 ### (5) 减少启动时的纹理调整大小/复制
 
@@ -94,7 +94,7 @@ atlas->AddFont(...);
 
 ## <a id="new-dynamic-fonts-system-in-192-june-2025"></a>新特性！1.92（2025 年 6 月）的动态字体系统
 
-v1.92 引入了更新的动态字体系统。它要求后端支持 `ImGuiBackendFlags_HasTextures` 特性：
+v1.92 引入了更新的动态字体系统。它要求后端支持 `ImGuiBackendFlags_RendererHasTextures` 特性：
 - 使用图标、亚洲语言和非英语语言的用户不再需要预先构建所有字形。这样可以节省加载时间、内存，并减少字形缺失的问题。不再需要指定字形范围。
 - 可以随时使用 `PushFont(nullptr, new_size)` 更改字体大小。
 - 打包自定义矩形更加方便，因为可以立即写入像素。
@@ -157,7 +157,7 @@ io.Fonts->AddFontFromFileTTF("font.ttf", size_pixels);
 ```cpp
 // 初始化
 ImGuiIO& io = ImGui::GetIO();
-ImFont* font1 = io.Fonts->AddFontFromFileTTF("font.ttf",);
+ImFont* font1 = io.Fonts->AddFontFromFileTTF("font.ttf");
 ImFont* font2 = io.Fonts->AddFontFromFileTTF("anotherfont.otf");
 ```
 
@@ -500,15 +500,15 @@ for (int rect_n = 0; rect_n < IM_COUNTOF(rect_ids); rect_n++)
 
 (1) 在 C/C++ 和大多数编程语言中，如果你想在字符串字面量中使用反斜杠 `\`，你需要写成双反斜杠 `\\`。而 Windows 恰好使用反斜杠作为路径分隔符，因此请务必留意。
 ```cpp
-io.Fonts->AddFontFromFileTTF("MyFiles\MyImage01.jpg", ...);   // 这是错误的！！
-io.Fonts->AddFontFromFileTTF("MyFiles\\MyImage01.jpg", ...);  // 这是正确的
+io.Fonts->AddFontFromFileTTF("MyFiles\MyFont.ttf", ...);   // 这是错误的！！
+io.Fonts->AddFontFromFileTTF("MyFiles\\MyFont.ttf", ...);  // 这是正确的
 ```
 在某些情况下，你在 Windows 下也可以使用 `/` 路径分隔符。
 
 (2) 确保你的 IDE/调试器设置从正确的工作（当前）目录启动你的可执行文件。在 Visual Studio 中，你可以在项目的 `Properties > General > Debugging > Working Directory` 中更改工作目录。人们常以为程序会从项目的根文件夹开始运行，但默认情况下它往往从存放目标文件或可执行文件的文件夹开始运行。
 ```cpp
-io.Fonts->AddFontFromFileTTF("MyImage01.jpg", ...);       // 相对文件名取决于你运行程序时的工作目录！
-io.Fonts->AddFontFromFileTTF("../MyImage01.jpg", ...);    // 从工作目录的上一级文件夹加载
+io.Fonts->AddFontFromFileTTF("MyFont.ttf", ...);       // 相对文件名取决于你运行程序时的工作目录！
+io.Fonts->AddFontFromFileTTF("../MyFont.ttf", ...);    // 从工作目录的上一级文件夹加载
 ```
 ##### [返回目录](#index)
 

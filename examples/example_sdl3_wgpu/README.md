@@ -16,7 +16,7 @@
  1. 从以下地址下载适用于你的平台/编译器的 WGPU-Native 自动生成二进制模块：https://github.com/gfx-rs/wgpu-native/releases
  2. 将下载的文件解压到 `your_preferred_folder`
  3. `cmake -B build -DIMGUI_WGPU_DIR=your_preferred_folder`（“完整路径”或从当前目录开始的“相对路径”）
- 5. `cmake --build build`
+ 4. `cmake --build build`
 生成的二进制文件将位于以下位置之一：
   * build/Debug/example_sdl3_wgpu[.exe]
   * build/example_sdl3_wgpu[.exe]

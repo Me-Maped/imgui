@@ -187,7 +187,7 @@ imgui_impl_XXX.cpp 文件中的平台后端包含许多实现。
 **在你的 `ImGui_ImplXXX_NewFrame()` 函数中：**
 - 将 `io.DeltaTime` 设置为自上一帧以来经过的时间（以秒为单位）。
 - 将 `io.DisplaySize` 设置为你的窗口大小。
-- 将 `io.DisplayFrameBufferSize` 设置为你的窗口像素密度（仅 macOS/iOS）。
+- 将 `io.DisplayFramebufferScale` 设置为你的窗口像素密度（仅 macOS/iOS）。
 - 更新鼠标光标形状（如果支持）。
 
 **在你的 `ImGui_ImplXXX_NewFrame()` 函数或事件处理器中：**
@@ -231,7 +231,7 @@ void MyImGuiBackend_RenderDrawData(ImDrawData* draw_data)
     // - 不进行背面剔除
     // - 不进行深度测试，不进行深度写入
     // - 启用剪刀测试（Scissor）
-    MyEngineSetupenderState();
+    MyEngineSetupRenderState();
 
     // TODO: 将纹理采样器设置为双线性（而不是 point/nearest 过滤）。
 
@@ -246,17 +246,17 @@ void MyImGuiBackend_RenderDrawData(ImDrawData* draw_data)
     ImVec2 clip_scale = draw_data->FramebufferScale;
     for (const ImDrawList* draw_list : draw_data->CmdLists)
     {
-        const ImDrawVert* vtx_buffer = cmd_list->VtxBuffer.Data;  // 由 Dear ImGui 生成的顶点缓冲
-        const ImDrawIdx* idx_buffer = cmd_list->IdxBuffer.Data;   // 由 Dear ImGui 生成的索引缓冲
-        for (int cmd_i = 0; cmd_i < cmd_list->CmdBuffer.Size; cmd_i++)
+        const ImDrawVert* vtx_buffer = draw_list->VtxBuffer.Data;  // 由 Dear ImGui 生成的顶点缓冲
+        const ImDrawIdx* idx_buffer = draw_list->IdxBuffer.Data;   // 由 Dear ImGui 生成的索引缓冲
+        for (int cmd_i = 0; cmd_i < draw_list->CmdBuffer.Size; cmd_i++)
         {
-            const ImDrawCmd* pcmd = &cmd_list->CmdBuffer[cmd_i];
+            const ImDrawCmd* pcmd = &draw_list->CmdBuffer[cmd_i];
             if (pcmd->UserCallback)
             {
                 if (pcmd->UserCallback == platform_io.DrawCallback_ResetRenderState)
-                    MyEngineSetupSenderState();
+                    MyEngineSetupRenderState();
                 else
-                    pcmd->UserCallback(cmd_list, pcmd);
+                    pcmd->UserCallback(draw_list, pcmd);
             }
             else
             {
@@ -275,7 +275,7 @@ void MyImGuiBackend_RenderDrawData(ImDrawData* draw_data)
                 // 我们使用剪刀测试来裁剪某些对象。所有底层图形 API 都应该支持它。
                 // - 如果你的引擎还不支持剪刀测试，可以先忽略这一点。你会遇到一些小问题
                 //   （某些元素会显示在其边界之外），但你可以在其他一切正常后再修复它！
-                MyEngineSetScissor(clip_min.x, clip_min.y, clip_max.x, clip_max.y);
+                MyEngineSetScissor((int)clip_min.x, (int)clip_min.y, (int)clip_max.x, (int)clip_max.y);
 
                 // 绘制调用的纹理由 pcmd->GetTexID() 指定。
                 // 绝大多数绘制调用将使用 Dear ImGui 纹理图集，其值是你自己在初始化期间设置的。
@@ -298,7 +298,7 @@ void MyImGuiBackend_RenderDrawData(ImDrawData* draw_data)
 
 诸如 `Build()`、`GetTexDataAsRGBA32()`、`GetTexDataAsAlpha8()`、`SetTexID()`、`IsBuilt()` 等 `ImFontAtlas` 函数已被废弃，取而代之的是遍历 `Textures[]` 数组，并在 Dear ImGui 请求时更新其状态。
 
-**TD;DR：在标准后端中添加对 `ImGuiBackendFlags_RendererHasTextures` 支持的提交列表：**
+**TL;DR：在标准后端中添加对 `ImGuiBackendFlags_RendererHasTextures` 支持的提交列表：**
 
 - Allegro5: [ee8941e](https://github.com/ocornut/imgui/commit/ee8941e) (+35 行)
 - DirectX9: [75efba7](https://github.com/ocornut/imgui/commit/75efba7) (+48 行)

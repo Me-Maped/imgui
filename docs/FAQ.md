@@ -254,7 +254,7 @@ void MyLowLevelMouseButtonHandler(int button, bool down)
 ### <a id="q-i-integrated-dear-imgui-in-my-engine-and-some-elements-are-clipping-or-disappearing-when-i-move-windows-around"></a>问：我把 Dear ImGui 集成到引擎中，移动窗口时有些元素被裁剪或消失……
 ### <a id="q-i-integrated-dear-imgui-in-my-engine-and-some-elements-are-displaying-outside-their-expected-windows-boundaries"></a>问：我把 Dear ImGui 集成到引擎中，有些元素显示在了预期窗口边界之外……
 你的渲染函数中很可能没有正确处理裁剪矩形。
-每条绘制命令都需要使用 ImDrawCmd 结构中提供的裁剪矩形（`ImDrawCmd->CllipRect`）来渲染三角形。
+每条绘制命令都需要使用 ImDrawCmd 结构中提供的裁剪矩形（`ImDrawCmd->ClipRect`）来渲染三角形。
 Dear ImGui 提供的矩形定义方式为
 `(x1=left,y1=top,x2=right,y2=bottom)`
 而**不是**
@@ -375,8 +375,8 @@ Dear ImGui 非常动态，因此你可以在每一帧提交不同的控件。
 
 使用 "###" 可将前面部分排除在 ID 计算之外：
 ```cpp
-Button("Hello###ID");   // Label = "Enable",   ID = hash of (..., "ID")
-Button("World###ID");   // Label = "Disable",  ID = hash of (..., "ID")  // Same ID, different label
+Button("Hello###ID");   // Label = "Hello",  ID = hash of (..., "ID")
+Button("World###ID");   // Label = "World",  ID = hash of (..., "ID")  // Same ID, different label
 ```
 使用相同的 ID 可确保相关状态（例如控件是否处于焦点）不会在标签变化时丢失。
 
@@ -385,7 +385,7 @@ Button("World###ID");   // Label = "Disable",  ID = hash of (..., "ID")  // Same
 <td><img src="https://github.com/user-attachments/assets/2bf18756-e122-498d-bbd4-5c44bb1018d5"></td>
 <td>
 <pre lang="cpp">
-// Window label has animating FPS counter
+// Window label has an animated FPS counter
 // Window ID stays the same = hash of "MyGame"
 char buf[128];
 sprintf(buf, "My game (%.1f FPS)###MyGame", io.Framerate);
@@ -478,7 +478,7 @@ End();
 Begin("Window");
 for (int i = 0; i < 100; i++)
 {
-  PushID(i);           // Push i to the id tack
+  PushID(i);           // Push i to the ID stack
   Button("Click");     // Label = "Click",  ID = hash of ("Window", i, "Click")
   PopID();
 }
@@ -568,7 +568,7 @@ struct ImTextureRef
     ImTextureRef(ImTextureID tex_id)        { _TexData = nullptr; _TexID = tex_id; }
     inline ImTextureID  GetTexID() const    { return _TexData ? _TexData->TexID : _TexID; }
 
-    // Members (either are set, never both!)
+    // Members (one is set, never both!)
     ImTextureData*      _TexData;           //      A texture, generally owned by a ImFontAtlas. Will convert to ImTextureID during render loop, after texture has been uploaded.
     ImTextureID         _TexID;             // _OR_ Low-level backend texture identifier, if already uploaded or created by user/app. Generally provided to e.g. ImGui::Image() calls.
 };
@@ -596,7 +596,7 @@ Dear ImGui 并不知道、也不理解你在 ImTextureID 中存储了什么，�
 - 在 [examples/](https://github.com/ocornut/imgui/tree/master/examples) 后端中，我们为每种图形 API 选定了一个类型，它很可能能很好地表示从最终用户视角指定一张图像的方式。_examples_ 中的渲染函数使用的正是这些类型：
 ```cpp
 OpenGL:
-- ImTextureID should contains 'GLuint' (GL texture identifier).
+- ImTextureID should contain a 'GLuint' (GL texture identifier).
 - See ImGui_ImplOpenGL3_RenderDrawData() function in imgui_impl_opengl3.cpp
 ```
 ```cpp
@@ -611,7 +611,7 @@ DirectX11:
 ```
 ```cpp
 DirectX12:
-- ImTextureID should contain a 'D3D12_GPU_DESCRIPTOR_HANDLE' (always 64-bits)
+- ImTextureID should contain a 'D3D12_GPU_DESCRIPTOR_HANDLE' (always 64-bit)
 - See ImGui_ImplDX12_RenderDrawData() function in imgui_impl_dx12.cpp
 ```
 例如，在 OpenGL 示例后端中，我们在 ImTextureID 里存储原始的 OpenGL 纹理标识符（GLuint）。
@@ -645,13 +645,13 @@ C/C++ 提示：u64 是 8 字节。你可以放心地把任意指针或整数强�
 ```cpp
 GLuint my_tex = XXX;
 ImTextureID my_imtexid;
-my_imtexid = (ImTextureID)(intptr_t)my_tex;                     // cast a GLuint into a ImTextureID (we don't take its address! we just copy the address)
+my_imtexid = (ImTextureID)(intptr_t)my_tex;                     // cast a GLuint into a ImTextureID (we don't take its address! we just copy the value)
 my_tex = (GLuint)(intptr_t)my_imtexid;                          // cast a ImTextureID into a GLuint
 
 ID3D11ShaderResourceView* my_dx11_srv = XXX;
 ImTextureID my_imtexid;
 my_imtexid = (ImTextureID)(intptr_t)my_dx11_srv;                // cast a ID3D11ShaderResourceView* into an opaque ImTextureID
-my_dx11_srv = (ID3D11ShaderResourceView*)(intptr_t)_my_imtexid; // cast a ImTextureID into a ID3D11ShaderResourceView*
+my_dx11_srv = (ID3D11ShaderResourceView*)(intptr_t)my_imtexid;  // cast a ImTextureID into a ID3D11ShaderResourceView*
 ```
 最后，你可以调用 `ImGui::ShowMetricsWindow()` 来浏览/可视化/理解 ImDrawList 是如何生成的。
 
@@ -721,7 +721,7 @@ draw_list->AddCircleFilled(ImVec2(p.x + 50, p.y + 50), 30.0f, IM_COL32(255, 0, 0
 // Draw a 3 pixel thick yellow line
 draw_list->AddLine(ImVec2(p.x, p.y), ImVec2(p.x + 100.0f, p.y + 100.0f), IM_COL32(255, 255, 0, 255), 3.0f);
 
-// Advance the ImGui cursor to claim space in the window (otherwise the window will appear small and needs to be resized)
+// Advance the ImGui cursor to claim space in the window (otherwise the window will appear small and need to be resized)
 ImGui::Dummy(ImVec2(200, 200));
 
 ImGui::End();
@@ -867,7 +867,7 @@ io.Fonts->AddFontFromFileTTF("MyFolder/MyFont.ttf", size);  // ALSO CORRECT
 // Add default Japanese ranges
 io.Fonts->AddFontFromFileTTF("myfontfile.ttf", size_in_pixels, nullptr, io.Fonts->GetGlyphRangesJapanese());
 
-// Or create your own custom ranges (e.g. for a game you can feed your entire game script and only build the characters the game need)
+// Or create your own custom ranges (e.g. for a game you can feed your entire game script and only build the characters the game needs)
 ImVector<ImWchar> ranges;
 ImFontGlyphRangesBuilder builder;
 builder.AddText("Hello world");                        // Add a string (here "Hello world" contains 7 unique characters)
